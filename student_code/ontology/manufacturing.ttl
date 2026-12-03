@@ -10,11 +10,391 @@
 # TODO Task 2
 # 1. Define the class hierarchy for machines, machine types, products,
 #    production jobs, operations, sensors, observations, and workstations.
+:Machine a owl:Class .
+:MachineType a owl:Class .
+:Operation a owl:Class .
+:Product a owl:Class .
+:ProductType a owl:Class .
+:ProductionJob a owl:Class .
+:Workstation a owl:Class .
+:Sensor a owl:Class .
+:Observation a owl:Class .
+:RouteStep a owl:Class .
+
+:DrillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:MillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:AssemblyMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:InspectionMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
+:MultiPurposeMachine a owl:Class ;
+    rdfs:subClassOf :Machine .
+
 # 2. Choose object and data properties suitable for your ontology.
+# Object properties
+
+:hasMachineType a owl:ObjectProperty .
+:canPerformOperation a owl:ObjectProperty .
+:hasWorkstation a owl:ObjectProperty .
+:hasSensor a owl:ObjectProperty .
+:hasProduct a owl:ObjectProperty .
+:nextOperation a owl:ObjectProperty .
+:completedOperation a owl:ObjectProperty .
+:assignedTo a owl:ObjectProperty .
+:observesMachine a owl:ObjectProperty .
+:observedBy a owl:ObjectProperty .
+:isInstanceOfProductType a owl:ObjectProperty .
+:hasRouteStep a owl:ObjectProperty .
+:stepOperation a owl:ObjectProperty .
+:nextStep a owl:ObjectProperty .
+
+# Inverse object properties
+
+:monitors a owl:ObjectProperty .
+:containsMachine a owl:ObjectProperty .
+:processesJob a owl:ObjectProperty .
+
+# Data properties
+
+:hasState a owl:DatatypeProperty .
+:hasJobState a owl:DatatypeProperty .
+:hasProductType a owl:DatatypeProperty .
+:observesProperty a owl:DatatypeProperty .
+:observationValue a owl:DatatypeProperty .
+:observationTick a owl:DatatypeProperty .
+:stepNumber a owl:DatatypeProperty .
 # 3. Add domains, ranges, inverses, functionality, and useful restrictions.
+
+# Object property domains and ranges
+
+:hasMachineType
+    rdfs:domain :Machine ;
+    rdfs:range :MachineType .
+
+:canPerformOperation
+    rdfs:domain :Machine ;
+    rdfs:range :Operation .
+
+:hasWorkstation
+    rdfs:domain :Machine ;
+    rdfs:range :Workstation .
+
+:hasSensor
+    rdfs:domain :Machine ;
+    rdfs:range :Sensor .
+
+:hasProduct
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Product .
+
+:nextOperation
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+:completedOperation
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+:assignedTo
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Machine .
+
+:observesMachine
+    rdfs:domain :Observation ;
+    rdfs:range :Machine .
+
+:observedBy
+    rdfs:domain :Observation ;
+    rdfs:range :Sensor .
+
+:isInstanceOfProductType
+    rdfs:domain :Product ;
+    rdfs:range :ProductType .
+
+:hasRouteStep
+    rdfs:domain :ProductType ;
+    rdfs:range :RouteStep .
+
+:stepOperation
+    rdfs:domain :RouteStep ;
+    rdfs:range :Operation .
+
+:nextStep
+    rdfs:domain :RouteStep ;
+    rdfs:range :RouteStep .
+
+# Data property domains and ranges
+
+:hasState
+    rdfs:domain :Machine ;
+    rdfs:range xsd:string .
+
+:hasJobState
+    rdfs:domain :ProductionJob ;
+    rdfs:range xsd:string .
+
+:hasProductType
+    rdfs:domain :Product ;
+    rdfs:range xsd:string .
+
+:observesProperty
+    rdfs:domain :Observation ;
+    rdfs:range xsd:string .
+
+:observationValue
+    rdfs:domain :Observation ;
+    rdfs:range xsd:string .
+
+:observationTick
+    rdfs:domain :Observation ;
+    rdfs:range xsd:integer .
+
+:stepNumber
+    rdfs:domain :RouteStep ;
+    rdfs:range xsd:integer .
+
+
+# Inverse properties
+
+:monitors
+    rdfs:domain :Sensor ;
+    rdfs:range :Machine ;
+    owl:inverseOf :hasSensor .
+
+:containsMachine
+    rdfs:domain :Workstation ;
+    rdfs:range :Machine ;
+    owl:inverseOf :hasWorkstation .
+
+:processesJob
+    rdfs:domain :Machine ;
+    rdfs:range :ProductionJob ;
+    owl:inverseOf :assignedTo .
+
+# Functional properties
+
+:hasMachineType a owl:FunctionalProperty .
+:hasWorkstation a owl:FunctionalProperty .
+:hasSensor a owl:FunctionalProperty .
+
+:hasState a owl:FunctionalProperty .
+:hasJobState a owl:FunctionalProperty .
+
+:assignedTo a owl:FunctionalProperty .
+:nextOperation a owl:FunctionalProperty .
+
+# Class disjointness
+
+:DrillingMachine owl:disjointWith :MillingMachine .
+:DrillingMachine owl:disjointWith :AssemblyMachine .
+:DrillingMachine owl:disjointWith :InspectionMachine .
+:DrillingMachine owl:disjointWith :MultiPurposeMachine .
+
+:MillingMachine owl:disjointWith :AssemblyMachine .
+:MillingMachine owl:disjointWith :InspectionMachine .
+:MillingMachine owl:disjointWith :MultiPurposeMachine .
+
+:AssemblyMachine owl:disjointWith :InspectionMachine .
+:AssemblyMachine owl:disjointWith :MultiPurposeMachine .
+
+:InspectionMachine owl:disjointWith :MultiPurposeMachine .
+
 # 4. Model machine-type capability axioms so capability links are inferred.
+
+# DrillingMachine can perform Drilling.
+
+:DrillingMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Drilling
+] .
+
+# MillingMachine can perform Milling.
+
+:MillingMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Milling
+] .
+
+# AssemblyMachine can perform Assembly.
+
+:AssemblyMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Assembly
+] .
+
+# InspectionMachine can perform Inspection.
+
+:InspectionMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Inspection
+] .
+
+# MultiPurposeMachine can perform Drilling and Milling.
+
+:MultiPurposeMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Drilling
+] .
+
+:MultiPurposeMachine rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :canPerformOperation ;
+    owl:hasValue :Milling
+] .
+
 # 5. Add the static factory individuals M1-M6, WS1-WS3, Sensor1-Sensor6,
 #    and the four operation individuals.
+
+# Operation individuals
+
+:Drilling a owl:NamedIndividual, :Operation .
+:Milling a owl:NamedIndividual, :Operation .
+:Assembly a owl:NamedIndividual, :Operation .
+:Inspection a owl:NamedIndividual, :Operation .
+
+# Machine type individuals
+
+:DrillingMachineType a owl:NamedIndividual, :MachineType .
+:MillingMachineType a owl:NamedIndividual, :MachineType .
+:AssemblyMachineType a owl:NamedIndividual, :MachineType .
+:InspectionMachineType a owl:NamedIndividual, :MachineType .
+:MultiPurposeMachineType a owl:NamedIndividual, :MachineType .
+
+# Workstation individuals
+
+:WS1 a owl:NamedIndividual, :Workstation .
+:WS2 a owl:NamedIndividual, :Workstation .
+:WS3 a owl:NamedIndividual, :Workstation .
+
+# Machine individuals
+
+:M1 a owl:NamedIndividual, :Machine, :DrillingMachine ;
+    :hasMachineType :DrillingMachineType ;
+    :hasWorkstation :WS1 .
+
+:M2 a owl:NamedIndividual, :Machine, :MultiPurposeMachine ;
+    :hasMachineType :MultiPurposeMachineType ;
+    :hasWorkstation :WS1 .
+
+:M3 a owl:NamedIndividual, :Machine, :MillingMachine ;
+    :hasMachineType :MillingMachineType ;
+    :hasWorkstation :WS2 .
+
+:M4 a owl:NamedIndividual, :Machine, :AssemblyMachine ;
+    :hasMachineType :AssemblyMachineType ;
+    :hasWorkstation :WS2 .
+
+:M5 a owl:NamedIndividual, :Machine, :AssemblyMachine ;
+    :hasMachineType :AssemblyMachineType ;
+    :hasWorkstation :WS3 .
+
+:M6 a owl:NamedIndividual, :Machine, :InspectionMachine ;
+    :hasMachineType :InspectionMachineType ;
+    :hasWorkstation :WS3 .
+
+# Sensor individuals
+
+:Sensor1 a owl:NamedIndividual, :Sensor .
+:Sensor2 a owl:NamedIndividual, :Sensor .
+:Sensor3 a owl:NamedIndividual, :Sensor .
+:Sensor4 a owl:NamedIndividual, :Sensor .
+:Sensor5 a owl:NamedIndividual, :Sensor .
+:Sensor6 a owl:NamedIndividual, :Sensor .
+
+# Machine-sensor relationships
+
+:M1 :hasSensor :Sensor1 .
+:M2 :hasSensor :Sensor2 .
+:M3 :hasSensor :Sensor3 .
+:M4 :hasSensor :Sensor4 .
+:M5 :hasSensor :Sensor5 .
+:M6 :hasSensor :Sensor6 .
+
+# Product type individuals
+
+:ProductAType a owl:NamedIndividual, :ProductType .
+:ProductBType a owl:NamedIndividual, :ProductType .
+:ProductCType a owl:NamedIndividual, :ProductType .
+
+# Product individuals
+
+:ProductA a owl:NamedIndividual, :Product ;
+    :isInstanceOfProductType :ProductAType .
+
+:ProductB a owl:NamedIndividual, :Product ;
+    :isInstanceOfProductType :ProductBType .
+
+:ProductC a owl:NamedIndividual, :Product ;
+    :isInstanceOfProductType :ProductCType .
+
+# Product A production route
+# Drilling -> Assembly -> Inspection
+
+:A_Step1 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Drilling ;
+    :stepNumber 1 ;
+    :nextStep :A_Step2 .
+
+:A_Step2 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Assembly ;
+    :stepNumber 2 ;
+    :nextStep :A_Step3 .
+
+:A_Step3 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Inspection ;
+    :stepNumber 3 .
+
+:ProductAType :hasRouteStep :A_Step1, :A_Step2, :A_Step3 .
+
+# Product B production route
+# Milling -> Assembly -> Inspection
+
+:B_Step1 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Milling ;
+    :stepNumber 1 ;
+    :nextStep :B_Step2 .
+
+:B_Step2 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Assembly ;
+    :stepNumber 2 ;
+    :nextStep :B_Step3 .
+
+:B_Step3 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Inspection ;
+    :stepNumber 3 .
+
+:ProductBType :hasRouteStep :B_Step1, :B_Step2, :B_Step3 .
+
+# Product C production route
+# Drilling -> Milling -> Inspection
+
+:C_Step1 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Drilling ;
+    :stepNumber 1 ;
+    :nextStep :C_Step2 .
+
+:C_Step2 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Milling ;
+    :stepNumber 2 ;
+    :nextStep :C_Step3 .
+
+:C_Step3 a owl:NamedIndividual, :RouteStep ;
+    :stepOperation :Inspection ;
+    :stepNumber 3 .
+
+:ProductCType :hasRouteStep :C_Step1, :C_Step2, :C_Step3 .
+
 #
 # The example adapter uses canPerformOperation; you may adapt its vocabulary.
 # Do not assert capability links directly on M1-M6. Those triples must be
