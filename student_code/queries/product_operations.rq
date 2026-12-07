@@ -1,0 +1,13 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+SELECT ?product ?stepNumber ?operation
+WHERE {
+    ?product a :Product ;
+        :isInstanceOfProductType ?productType .
+    
+    ?productType :hasRouteStep ?step .
+
+    ?step :stepOperation ?operation ;
+        :stepNumber ?stepNumber .
+}
+ORDER BY ?product ?stepNumber
