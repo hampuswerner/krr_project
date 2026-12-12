@@ -1,48 +1,72 @@
-"""Partial RDF-to-ASP adapter provided as a starting point.
 
-Complete this file to match your ontology and ASP design.
-Only capability export is demonstrated; you may modify that example too.
-
-The vocabulary and input fact predicates below are defaults, not requirements.
-
-Keep the mappings consistent with the ontology, ASP rules, and identifier mapping used to translate decisions back to simulator entities. The provided action adapter expects ASP decisions in the form assign(Job,Machine).
-"""
+"""RDF-to-ASP adapter for the manufacturing digital twin."""
 
 from __future__ import annotations
 
 import re
 from typing import Any
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, RDF
 
-# Change this namespace if your ontology uses a different base IRI.
 EX = Namespace("https://example.org/krr-manufacturing#")
 
 
 def asp_name(value: str) -> str:
-    """Normalize an identifier to an ASP constant; keep entity names unique."""
+    """Convert an RDF identifier into a valid ASP constant."""
     name = re.sub(r"[^a-zA-Z0-9_]", "_", value).lower()
     return name if not name[:1].isdigit() else f"id_{name}"
 
 
 def local_name(resource: Any) -> str:
-    # Default ontology IRIs use fragment names, such as ...#M1.
-    # Adapt this extraction if your ontology uses another IRI structure.
+    """Extract the local name from an RDF resource."""
     return str(resource).rsplit("#", 1)[-1]
 
 
 def graph_to_asp(graph: Graph) -> str:
-    """Export example capability facts; complete the remaining mappings."""
+    """Translate current and inferred RDF facts into ASP facts."""
+
     facts: set[str] = set()
-    # Example: export capability links from the OWL-expanded graph.
-    # Adapt the namespace, property, and ASP predicate to your own design.
+
+    # 1. Export machine capabilities inferred by OWL reasoning.
     for machine, operation in graph.subject_objects(EX.canPerformOperation):
         machine_name = asp_name(local_name(machine))
         operation_name = asp_name(local_name(operation))
         facts.add(f"capable({machine_name},{operation_name}).")
 
-    # TODO Task 5: export the current machine and job information needed by
-    # your ASP rules. Choose mappings consistent with your ontology and rules.
-    # Include enough knowledge to determine readiness and valid assignments.
+    # 2. Export machines and their current states.
+    for machine, state in graph.subject_objects(EX.hasState):
+        machine_name = asp_name(local_name(machine))
+        state_name = asp_name(str(state))
+
+        facts.add(f"machine({machine_name}).")
+        facts.add(f"machine_state({machine_name},{state_name}).")
+
+    # 3. Export production jobs and their information.
+    for job in graph.subjects(RDF.type, EX.ProductionJob):
+        job_name = asp_name(local_name(job))
+
+        facts.add(f"job({job_name}).")
+
+        # Current job state.
+        for state in graph.objects(job, EX.hasJobState):
+            state_name = asp_name(str(state))
+            facts.add(f"job_state({job_name},{state_name}).")
+
+        # Next required operation.
+        for operation in graph.objects(job, EX.nextOperation):
+            operation_name = asp_name(local_name(operation))
+            facts.add(f"next_operation({job_name},{operation_name}).")
+
+        # Current machine assignment.
+        for machine in graph.objects(job, EX.assignedTo):
+            machine_name = asp_name(local_name(machine))
+            facts.add(f"assigned_to({job_name},{machine_name}).")
+
+        # Previously completed operations.
+        for operation in graph.objects(job, EX.completedOperation):
+            operation_name = asp_name(local_name(operation))
+            facts.add(
+                f"completed_operation({job_name},{operation_name})."
+            )
 
     return "\n".join(sorted(facts)) + "\n"

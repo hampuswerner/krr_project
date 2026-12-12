@@ -12,6 +12,13 @@ from student_code.src.digital_twin import DigitalTwin
 ROOT = Path(__file__).resolve().parents[2]
 STUDENT_CODE = ROOT / "student_code"
 
+def run_competency_queries(graph):
+    for query_file in sorted(Path("queries").glob("*.rq")):
+        query = query_file.read_text(encoding="utf-8")
+        results = graph.query(query)
+
+        for row in results:
+            print(row)
 
 def run(scenario: Path, max_ticks: int = 60) -> dict:
     simulator = ManufacturingSimulator.from_file(scenario)
@@ -21,15 +28,46 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     # observations() consumes events; step() returns the next batch.
     observations = simulator.observations()
 
-    # TODO Task 7: implement the loop.
-    # 1. Read simulator.snapshot() and observations.
-    # 2. Update and reason over the RDF digital twin.
-    # 3. Run your SPARQL competency queries for evaluation/demonstration.
-    # 4. Translate the graph with twin.to_asp().
-    # 5. Call reasoner.decide(...).
-    # 6. Send result.actions to simulator.step(...).
-    # 7. Repeat after every environmental change until complete or max_ticks.
-    raise NotImplementedError("Implement Task 7 in student_code/src/system.py")
+    query_path = STUDENT_CODE / "queries"
+
+    for tick in range(max_ticks):
+        # Read simulator.snapshot()
+        snapshot = simulator.snapshot()
+
+        # Update and reason over the RDF digital twin
+        twin.update(snapshot, observations)
+        twin.reason()
+
+        # Run your SPARQL competency queries for evaluation/demonstration.
+        if query_path.exists():
+            query_results = twin.query_file(query_path)
+
+        if simulator.is_complete():
+            break
+
+        # Translate the graph with twin.to_asp().
+        facts = twin.to_asp()
+
+        # Call reasoner.decide(...).
+        reasoning_result = reasoner.decide(facts, twin)
+
+        # Send result.actions to simulator.step(...).
+        observations = simulator.step(reasoning_result.actions)
+    else:
+        twin.update(simulator.snapshot(), observations)
+        twin.reason()
+        run_competency_queries(twin.graph)
+
+        if simulator.is_complete():
+            print("All production jobs completed.")
+        else:
+            print("Maximum number of ticks reached.")
+
+    return {
+        "completed": simulator.is_complete(),
+        "snapshot": simulator.snapshot(),
+        "available_machines": query_results()
+    }
 
 
 def main() -> None:

@@ -7,7 +7,6 @@
 :ManufacturingOntology a owl:Ontology ;
     rdfs:label "Manufacturing digital-twin ontology" .
 
-# TODO Task 2
 # 1. Define the class hierarchy for machines, machine types, products,
 #    production jobs, operations, sensors, observations, and workstations.
 :Machine a owl:Class .
