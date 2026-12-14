@@ -41,7 +41,7 @@ class DigitalTwin:
 
             self.remember(product_id)
 
-            self.graph.add((product_uri, RDF.type, EX.product))
+            self.graph.add((product_uri, RDF.type, EX.Product))
 
             self.graph.add(
                 (product_uri, EX.hasProductType, Literal(product["product_type"]))
@@ -120,21 +120,6 @@ class DigitalTwin:
 
         self.reason()
 
-        
-        
-        """Update the RDF graph from the latest simulator state.
-
-        
-
-        TODO Task 3:
-        - rebuild the graph from the ontology and current asserted facts;
-        - preserve observation history if desired;
-        - represent current machine states without retaining stale states;
-        - represent products and production jobs;
-        - represent next and completed operations and current assignments;
-        - translate sensor observations into RDF individuals;
-        - invoke self.reason() after the explicit graph is complete.
-        """
         
 
     def reason(self) -> None:

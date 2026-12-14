@@ -12,14 +12,6 @@ from student_code.src.digital_twin import DigitalTwin
 ROOT = Path(__file__).resolve().parents[2]
 STUDENT_CODE = ROOT / "student_code"
 
-def run_competency_queries(graph):
-    for query_file in sorted(Path("queries").glob("*.rq")):
-        query = query_file.read_text(encoding="utf-8")
-        results = graph.query(query)
-
-        for row in results:
-            print(row)
-
 def run(scenario: Path, max_ticks: int = 60) -> dict:
     simulator = ManufacturingSimulator.from_file(scenario)
     twin = DigitalTwin(STUDENT_CODE / "ontology" / "manufacturing.ttl")
@@ -29,6 +21,7 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     observations = simulator.observations()
 
     query_path = STUDENT_CODE / "queries"
+    query_results = {}
 
     for tick in range(max_ticks):
         # Read simulator.snapshot()
@@ -36,11 +29,10 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
 
         # Update and reason over the RDF digital twin
         twin.update(snapshot, observations)
-        twin.reason()
 
         # Run your SPARQL competency queries for evaluation/demonstration.
-        if query_path.exists():
-            query_results = twin.query_file(query_path)
+        for query_file in query_path.glob("*.rq"):
+            query_results[query_file.stem] = twin.query_file(query_file)
 
         if simulator.is_complete():
             break
@@ -55,18 +47,14 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
         observations = simulator.step(reasoning_result.actions)
     else:
         twin.update(simulator.snapshot(), observations)
-        twin.reason()
-        run_competency_queries(twin.graph)
-
-        if simulator.is_complete():
-            print("All production jobs completed.")
-        else:
-            print("Maximum number of ticks reached.")
+        
+        for query_file in query_path.glob("*.rq"):
+            query_results[query_file.stem] = twin.query_file(query_file)
 
     return {
         "completed": simulator.is_complete(),
         "snapshot": simulator.snapshot(),
-        "available_machines": query_results()
+        "query_results": query_results
     }
 
 
