@@ -37,7 +37,6 @@
 
 # 2. Choose object and data properties suitable for your ontology.
 # Object properties
-
 :hasMachineType a owl:ObjectProperty .
 :canPerformOperation a owl:ObjectProperty .
 :hasWorkstation a owl:ObjectProperty .
@@ -54,13 +53,11 @@
 :nextStep a owl:ObjectProperty .
 
 # Inverse object properties
-
 :monitors a owl:ObjectProperty .
 :containsMachine a owl:ObjectProperty .
 :processesJob a owl:ObjectProperty .
 
 # Data properties
-
 :hasState a owl:DatatypeProperty .
 :hasJobState a owl:DatatypeProperty .
 :hasProductType a owl:DatatypeProperty .
@@ -71,7 +68,6 @@
 # 3. Add domains, ranges, inverses, functionality, and useful restrictions.
 
 # Object property domains and ranges
-
 :hasMachineType
     rdfs:domain :Machine ;
     rdfs:range :MachineType .
@@ -160,7 +156,6 @@
 
 
 # Inverse properties
-
 :monitors
     rdfs:domain :Sensor ;
     rdfs:range :Machine ;
@@ -177,7 +172,6 @@
     owl:inverseOf :assignedTo .
 
 # Functional properties
-
 :hasMachineType a owl:FunctionalProperty .
 :hasWorkstation a owl:FunctionalProperty .
 :hasSensor a owl:FunctionalProperty .
@@ -189,7 +183,6 @@
 :nextOperation a owl:FunctionalProperty .
 
 # Class disjointness
-
 :DrillingMachine owl:disjointWith :MillingMachine .
 :DrillingMachine owl:disjointWith :AssemblyMachine .
 :DrillingMachine owl:disjointWith :InspectionMachine .
@@ -206,15 +199,11 @@
 
 # 4. Model machine-type capability axioms so capability links are inferred.
 
-# DrillingMachine can perform Drilling.
-
 :DrillingMachine rdfs:subClassOf [
     a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
     owl:hasValue :Drilling
 ] .
-
-# MillingMachine can perform Milling.
 
 :MillingMachine rdfs:subClassOf [
     a owl:Restriction ;
@@ -222,15 +211,11 @@
     owl:hasValue :Milling
 ] .
 
-# AssemblyMachine can perform Assembly.
-
 :AssemblyMachine rdfs:subClassOf [
     a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
     owl:hasValue :Assembly
 ] .
-
-# InspectionMachine can perform Inspection.
 
 :InspectionMachine rdfs:subClassOf [
     a owl:Restriction ;
@@ -238,8 +223,7 @@
     owl:hasValue :Inspection
 ] .
 
-# MultiPurposeMachine can perform Drilling and Milling.
-
+# MultiPurposeMachine can perform Drilling and Milling
 :MultiPurposeMachine rdfs:subClassOf [
     a owl:Restriction ;
     owl:onProperty :canPerformOperation ;
@@ -303,7 +287,6 @@
     :hasWorkstation :WS3 .
 
 # Sensor individuals
-
 :Sensor1 a owl:NamedIndividual, :Sensor .
 :Sensor2 a owl:NamedIndividual, :Sensor .
 :Sensor3 a owl:NamedIndividual, :Sensor .
@@ -311,8 +294,7 @@
 :Sensor5 a owl:NamedIndividual, :Sensor .
 :Sensor6 a owl:NamedIndividual, :Sensor .
 
-# Machine-sensor relationships
-
+# Machine to sensor relationships
 :M1 :hasSensor :Sensor1 .
 :M2 :hasSensor :Sensor2 .
 :M3 :hasSensor :Sensor3 .
@@ -339,7 +321,6 @@
 
 # Product A production route
 # Drilling -> Assembly -> Inspection
-
 :A_Step1 a owl:NamedIndividual, :RouteStep ;
     :stepOperation :Drilling ;
     :stepNumber 1 ;
@@ -358,7 +339,6 @@
 
 # Product B production route
 # Milling -> Assembly -> Inspection
-
 :B_Step1 a owl:NamedIndividual, :RouteStep ;
     :stepOperation :Milling ;
     :stepNumber 1 ;
@@ -377,7 +357,6 @@
 
 # Product C production route
 # Drilling -> Milling -> Inspection
-
 :C_Step1 a owl:NamedIndividual, :RouteStep ;
     :stepOperation :Drilling ;
     :stepNumber 1 ;

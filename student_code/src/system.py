@@ -54,7 +54,7 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     return {
         "completed": simulator.is_complete(),
         "snapshot": simulator.snapshot(),
-        "query_results": query_results
+        "query_results": query_results,
     }
 
 
